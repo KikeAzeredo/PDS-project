@@ -55,7 +55,7 @@ Artist ID,Artist Name,Sex,Country of Origin,Primary Language,Primary Genre,Artis
 53,Young Thug,Male,United States,English,Hip-Hop,Solo,2011,30933.8,10464.2,20480.0,2792.1,28141.7,2026-07-01,2010
 54,Farruko,Male,United States,Spanish,Reggaeton,Solo,2009,29775.3,8548.7,21230.0,4615.9,25159.4,2026-07-01,2000
 55,Shawn Mendes,Male,Canada,English,Pop,Solo,2014,29471.1,28781.0,699.0,22074.9,7396.2,2026-07-01,2010
-56,Harry Styles,Male,United Kingdom,English,Pop,Solo,2010,29449.0,29462.8,-13.8,29449.0,0.0,2026-07-01,2010
+56,Harry Styles,Male,United Kingdom,English,Pop,Solo,2010,29449.0,29449.0,0.0,29449.0,0.0,2026-07-01,2010
 57,Queen,Male,United Kingdom,English,Rock,Group,1973,29370.0,29307.6,70.8,26931.7,2438.3,2026-07-01,1970
 58,Sam Smith,Male,United Kingdom,English,Pop,Solo,2012,29197.2,24125.8,5080.0,17995.2,11202.0,2026-07-01,2010
 59,One Direction,Unknown,United Kingdom,English,Pop,Group,2011,28889.5,28898.2,0.0,28801.9,87.6,2026-07-01,2010
@@ -109,7 +109,7 @@ Artist ID,Artist Name,Sex,Country of Origin,Primary Language,Primary Genre,Artis
 107,Sech,Male,Panama,Spanish,Reggaeton,Solo,2014,19528.3,7512.9,12020.0,2397.8,17130.5,2026-07-01,2010
 108,The Neighbourhood,Male,United States,English,Alternative,Group,2011,19440.5,19435.6,14.3,18793.5,647.0,2026-07-01,2010
 109,Quavo,Male,United States,English,Hip-Hop,Solo,2008,19383.5,2977.3,16400.0,809.7,18573.8,2025-07-01,2000
-110,Henrique & Juliano,Male,Brazil,Portuguese,Sertanjeo,Group,2008,19231.7,15881.4,3360.0,15399.4,3832.3,2026-07-01,2000
+110,Henrique & Juliano,Male,Brazil,Portuguese,Sertanejo,Group,2008,19231.7,15881.4,3360.0,15399.4,3832.3,2026-07-01,2000
 111,Luke Combs,Male,United States,English,Country,Solo,2014,19101.6,17465.4,1647.0,16648.0,2453.6,2026-07-01,2010
 112,Elton John,Male,United Kingdom,English,Rock,Solo,1969,19090.4,17435.4,1662.0,12211.1,6879.3,2026-07-01,1960
 113,Manuel Turizo,Male,Colombia,Spanish,Latin,Solo,2016,18912.7,8490.9,10430.0,5716.7,13196.0,2026-07-01,2010
@@ -161,7 +161,7 @@ Artist ID,Artist Name,Sex,Country of Origin,Primary Language,Primary Genre,Artis
 159,Bizarrap,Male,Argentina,Spanish,Latin,Solo,2017,15638.8,13216.1,2428.0,84.5,15554.3,2026-07-01,2010
 160,Migos,Male,United States,English,Hip-Hop,Group,2013,15562.1,13694.0,1874.0,4814.9,10747.2,2026-07-01,2010
 161,The Kid LAROI,Male,Australia,English,Hip-Hop,Solo,2018,15561.7,10487.9,5076.0,6776.1,8785.6,2026-07-01,2010
-162,Marília Mendonça,Female,Brazil,Portuguese,Sertanjeo,Solo,2011,15528.2,7743.7,7784.0,7736.5,7791.7,2026-07-01,2010
+162,Marília Mendonça,Female,Brazil,Portuguese,Sertanejo,Solo,2011,15528.2,7743.7,7784.0,7736.5,7791.7,2026-07-01,2010
 163,Anitta,Female,Brazil,Portuguese,Pop,Solo,2012,15525.6,11131.7,4376.0,3212.0,12313.6,2026-07-01,2010
 164,Green Day,Male,United States,English,Rock,Group,1990,15453.3,15342.6,118.3,15333.7,119.6,2026-07-01,1990
 165,Lil Durk,Male,United States,English,Hip-Hop,Solo,2011,15329.4,6848.7,8480.0,2898.8,12430.6,2026-07-01,2010
@@ -180,7 +180,7 @@ Artist ID,Artist Name,Sex,Country of Origin,Primary Language,Primary Genre,Artis
 178,Joji,Male,Japan,English,R&B,Solo,2017,14512.1,13579.3,938.5,12111.7,2400.4,2026-07-01,2010
 179,Fall Out Boy,Male,United States,English,Rock,Group,2003,14507.7,10717.2,3796.0,12380.2,2127.5,2026-07-01,2000
 180,PARTYNEXTDOOR,Male,Canada,English,R&B,Solo,2013,14506.3,13237.2,1275.0,7177.2,7329.1,2026-07-01,2010
-181,Jorge & Mateus,Male,Brazil,Portuguese,Sertanjeo,Group,2007,14404.4,11024.0,3392.0,10484.4,3920.0,2026-07-01,2000
+181,Jorge & Mateus,Male,Brazil,Portuguese,Sertanejo,Group,2007,14404.4,11024.0,3392.0,10484.4,3920.0,2026-07-01,2000
 182,Offset,Male,United States,English,Hip-Hop,Solo,2015,14402.6,13416.1,990.0,791.1,13611.5,2026-07-01,2010
 183,Panic! At The Disco,Male,United States,English,Rock,Group,2005,14402.3,4417.2,9980.0,13038.0,1364.3,2026-07-01,2000
 184,Tame Impala,Male,Australia,English,Rock,Solo,2008,14387.1,13232.8,1165.0,12678.8,1708.3,2026-07-01,2000
@@ -242,7 +242,7 @@ Artist ID,Artist Name,Sex,Country of Origin,Primary Language,Primary Genre,Artis
 240,Frank Sinatra,Male,United States,English,Pop,Solo,1939,12421.7,11999.7,422.0,9162.6,3259.1,2026-07-01,1930
 241,Robin Schulz,Male,Germany,German,EDM,Solo,2014,12403.3,7261.2,5144.0,376.4,12026.9,2026-07-01,2010
 242,Bryant Myers,Male,United States,Spanish,Reggaeton,Solo,2015,12394.6,4419.4,7980.0,1528.1,10866.5,2026-07-01,2010
-243,Gusttavo Lima,Male,Brazil,Portuguese,Sertanjeo,Solo,2009,12324.9,10393.6,1925.0,8841.9,3483.0,2026-07-01,2000
+243,Gusttavo Lima,Male,Brazil,Portuguese,Sertanejo,Solo,2009,12324.9,10393.6,1925.0,8841.9,3483.0,2026-07-01,2000
 244,Eladio Carrion,Male,United States,Spanish,Hip-Hop,Solo,2017,12209.5,8937.9,3282.0,3226.5,8983.0,2026-07-01,2010
 245,Grupo Firme,Male,Mexico,Spanish,Regional Mexican,Group,2014,12151.3,8589.8,3570.0,2705.2,9446.1,2026-07-01,2010
 246,Amitabh Bhattacharya,Male,India,Hindi,Filmi,Solo,2008,12136.7,8.4,12136.0,0.0,12136.7,2026-07-01,2000
@@ -282,7 +282,7 @@ Artist ID,Artist Name,Sex,Country of Origin,Primary Language,Primary Genre,Artis
 280,The Notorious B.I.G.,Male,United States,English,Hip-Hop,Solo,1993,10968.8,5006.4,5976.0,7034.7,3934.1,2026-07-01,1990
 281,Mitski,Female,Japan,English,Alternative,Solo,2012,10939.4,9358.8,1615.0,10795.1,144.3,2026-07-01,2010
 282,Tainy,Male,United States,Spanish,Reggaeton,Solo,2006,10933.4,10905.7,38.0,8.1,10925.3,2026-07-01,2000
-283,Zé Neto & Cristiano,Male,Brazil,Portuguese,Sertanjeo,Group,2011,10914.2,9203.4,1722.0,8573.2,2341.0,2026-07-01,2010
+283,Zé Neto & Cristiano,Male,Brazil,Portuguese,Sertanejo,Group,2011,10914.2,9203.4,1722.0,8573.2,2341.0,2026-07-01,2010
 284,Rammstein,Male,Germany,German,Metal,Group,1995,10902.6,10910.3,0.0,10773.4,129.2,2026-07-01,1990
 285,Labrinth,Male,United Kingdom,English,Pop,Solo,2010,10783.2,7412.3,3374.0,5819.8,4963.4,2026-07-01,2010
 286,Chencho Corleone,Male,United States,Spanish,Reggaeton,Solo,1999,10776.2,10712.3,63.9,291.9,10484.3,2026-07-01,1990
@@ -315,7 +315,7 @@ Artist ID,Artist Name,Sex,Country of Origin,Primary Language,Primary Genre,Artis
 313,Paulo Londra,Male,Argentina,Spanish,Hip-Hop,Solo,2017,10160.5,8082.0,2082.0,6415.1,3745.4,2026-07-01,2010
 314,La Arrolladora Banda El Limón De Rene Camacho,Male,Mexico,Spanish,Regional Mexican,Group,1997,10147.9,10065.9,89.1,9956.8,191.1,2026-07-01,1990
 315,Yeat,Male,United States,English,Hip-Hop,Solo,2015,10141.7,9084.2,1068.0,7696.5,2445.2,2026-07-01,2010
-316,Matheus & Kauan,Male,Brazil,Portuguese,Sertanjeo,Group,2010,10122.5,8138.6,1988.0,5614.2,4508.3,2026-07-01,2010
+316,Matheus & Kauan,Male,Brazil,Portuguese,Sertanejo,Group,2010,10122.5,8138.6,1988.0,5614.2,4508.3,2026-07-01,2010
 317,Alok,Male,Brazil,Portuguese,EDM,Solo,2004,10115.7,9351.5,766.0,269.8,9845.9,2026-07-01,2000
 318,Bring Me The Horizon,Male,United Kingdom,English,Rock,Group,2006,10108.0,8333.7,1782.0,8006.1,2101.9,2026-07-01,2000
 319,Central Cee,Male,United Kingdom,English,Hip-Hop,Solo,2014,10095.5,6587.0,3508.0,5050.9,5044.6,2026-07-01,2010
@@ -325,7 +325,7 @@ Artist ID,Artist Name,Sex,Country of Origin,Primary Language,Primary Genre,Artis
 323,Dalex,Male,United States,Spanish,Reggaeton,Solo,2014,9948.7,4105.3,5844.0,471.7,9477.0,2026-07-01,2010
 324,Nickelback,Male,Canada,English,Rock,Group,1996,9933.4,9932.9,6.1,9864.7,68.7,2026-07-01,1990
 325,Marc Anthony,Male,United States,Spanish,Latin,Solo,1988,9914.5,6239.0,3690.0,5931.4,3983.1,2026-07-01,1980
-326,Maná,Unknown,Mexico,Spanish,Rock,Group,1987,9914.4,9921.1,-6.7,7817.7,2096.7,2026-07-01,1980
+326,Maná,Unknown,Mexico,Spanish,Rock,Group,1987,9914.4,9914.4,0.0,7817.7,2096.7,2026-07-01,1980
 327,Led Zeppelin,Male,United Kingdom,English,Rock,Group,1969,9909.5,9912.8,0.0,9909.5,0.0,2026-07-01,1960
 328,Måneskin,Unknown,Italy,Italian,Rock,Group,2017,9899.4,9883.0,20.1,9351.9,547.5,2026-07-01,2010
 329,Florida Georgia Line,Male,United States,English,Country,Group,2010,9869.3,6437.0,3432.0,4558.7,5310.6,2026-07-01,2010
@@ -462,14 +462,14 @@ Artist ID,Artist Name,Sex,Country of Origin,Primary Language,Primary Genre,Artis
 460,Bryan Adams,Male,Canada,English,Rock,Solo,1980,7503.2,5958.2,1568.0,6592.7,910.5,2026-07-01,1980
 461,ENHYPEN,Male,South Korea,Korean,K-Pop,Group,2020,7486.2,7178.8,328.0,7290.2,196.0,2026-07-01,2020
 462,Dominic Fike,Male,United States,English,Alternative,Solo,2017,7485.1,6757.7,735.5,6205.8,1279.3,2026-07-01,2010
-463,Ana Castela,Female,Brazil,Portuguese,Sertanjeo,Solo,2021,7467.3,7464.6,26.0,1330.8,6136.5,2026-07-01,2020
+463,Ana Castela,Female,Brazil,Portuguese,Sertanejo,Solo,2021,7467.3,7464.6,26.0,1330.8,6136.5,2026-07-01,2020
 464,LANY,Male,United States,English,Pop,Group,2014,7453.2,2524.9,4944.0,6424.3,1028.9,2026-07-01,2010
 465,Johnny Cash,Male,United States,English,Country,Solo,1955,7450.6,6491.8,961.5,5866.4,1584.2,2026-07-01,1950
 466,B.o.B,Male,United States,English,Hip-Hop,Solo,2007,7431.9,6391.9,1059.0,528.2,6903.7,2026-07-01,2000
 467,Jason Aldean,Male,United States,English,Country,Solo,2005,7423.5,7117.2,320.0,6510.5,913.0,2026-07-01,2000
-468,Luan Santana,Male,Brazil,Portuguese,Sertanjeo,Solo,2009,7416.8,4668.1,2768.0,4913.6,2503.2,2026-07-01,2000
+468,Luan Santana,Male,Brazil,Portuguese,Sertanejo,Solo,2009,7416.8,4668.1,2768.0,4913.6,2503.2,2026-07-01,2000
 469,KHEA,Male,Argentina,Spanish,Hip-Hop,Solo,2017,7405.6,6405.3,1014.5,639.2,6766.4,2026-07-01,2010
-470,Maiara & Maraisa,Female,Brazil,Portuguese,Sertanjeo,Group,2013,7388.4,3471.7,3934.0,2317.8,5070.6,2026-07-01,2010
+470,Maiara & Maraisa,Female,Brazil,Portuguese,Sertanejo,Group,2013,7388.4,3471.7,3934.0,2317.8,5070.6,2026-07-01,2010
 471,Mc IG,Male,Brazil,Portuguese,Latin,Solo,2015,7387.8,2807.5,4580.0,359.7,7028.1,2026-07-01,2010
 472,Tiago PZK,Male,Argentina,Spanish,Hip-Hop,Solo,2018,7377.9,4264.6,3114.0,716.5,6661.4,2026-07-01,2010
 473,Tom Odell,Male,United Kingdom,English,Pop,Solo,2012,7352.6,3894.0,3484.0,6069.3,1283.3,2026-07-01,2010

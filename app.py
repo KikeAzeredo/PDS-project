@@ -270,6 +270,8 @@ with st.expander("ℹ️ How does this recommender work?"):
         *Similarity is calculated using primary genre, primary language, debut decade, artist type, and sex. Because the dataset covers the top 500 artists, recommendations are limited to artists within that list.*
 
         *Full access to an artist's Spotify profile and complete tracks requires a Spotify account, though you can listen to a preview of their most streamed song without logging in.*
+
+        *⚠️ Be careful when playing the preview of a song, as the volume may be loud*
         """
     )
 
@@ -278,12 +280,12 @@ name = st.selectbox(
     "Artist",
     options=sorted(df[COL["name"]]),
     index=None,                                   # nothing selected at the start
-    placeholder="Write or select one artist...",
+    placeholder="Write or select an artist...",
 )
 
 # Nothing chosen yet: show a hint and stop the script here
 if name is None:
-    st.info("👆 Choose one artist.")
+    st.info("👆 Choose an artist to get started.")
     st.stop()
 
 me, recs = recommend(df, name)

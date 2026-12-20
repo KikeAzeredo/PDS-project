@@ -22,8 +22,7 @@ N_RECS = 4          # quantos recomendados mostrar (3, 4 ou 5)
 SHORTLIST = 20      # quantos "mais parecidos" antes de escolher popular / hidden gems
 
 # têm de somar 1, para a semelhança ficar entre 0 e 1
-WEIGHTS = {"genre": 0.35, "language": 0.20, "decade": 0.15, "collab": 0.10, "type": 0.10, "sex": 0.10 }
-assert abs(sum(WEIGHTS.values()) - 1) < 1e-9, "os pesos têm de somar 1"
+WEIGHTS = {"genre": 0.40, "language": 0.20, "decade": 0.20, "type": 0.10, "sex": 0.10}
 
 PLACEHOLDER_IMG = "https://placehold.co/300x300?text=No+image"
 
@@ -105,9 +104,6 @@ def load_data():
     df = pd.read_csv(DATA_FILE)
     df = df.dropna(subset=[COL["name"], "Total Streams"]).drop_duplicates(COL["name"])
     df = df.reset_index(drop=True)
-    df["collab_share"] = (df["Collaborative Streams"] / df["Total Streams"]).fillna(0)
-    # posição percentual (0 a 1): "parecido" é relativo aos outros artistas
-    df["collab_rank"] = df["collab_share"].rank(pct=True)
     if "Debut Decade" not in df.columns and "Debut Year" in df.columns:
         df["Debut Decade"] = df["Debut Year"] // 10 * 10
     return df
@@ -127,7 +123,6 @@ def get(row, key):
 def similarity(df, me):
     """Semelhança (0 a 1) entre cada artista de df e o artista escolhido."""
     decade = (1 - (df["Debut Decade"] - me["Debut Decade"]).abs() / 20).clip(lower=0)
-    collab = (1 - (df["collab_rank"] - me["collab_rank"]).abs()) ** 2
 
     # Só conta o sexo se ambos forem artistas a solo (não grupos)
     is_solo = (df["Artist Type"] == "Solo") & (me["Artist Type"] == "Solo")
@@ -136,11 +131,10 @@ def similarity(df, me):
     raw_score = (
         WEIGHTS["genre"]      * (df["Primary Genre"] == me["Primary Genre"])
         + WEIGHTS["language"] * (df["Primary Language"] == me["Primary Language"])
-        + WEIGHTS["decade"]   * decade.fillna(0)
-        + WEIGHTS["collab"]   * collab.fillna(0)
+        + WEIGHTS["decade"]   * decade
         + WEIGHTS["type"]     * (df["Artist Type"] == me["Artist Type"])
         + WEIGHTS["sex"]      * sex_score
-    )
+    )       
 
     # Redistribui os 10% do sexo pelos outros critérios quando há grupos (0.90 -> 1.00)
     active_weight = np.where(is_solo, 1.0, 1.0 - WEIGHTS["sex"])
@@ -148,12 +142,11 @@ def similarity(df, me):
 
 
 
-def recommend(df, name, mode = "popular", n=N_RECS):
+def recommend(df, name, n=N_RECS):
     me = df[df[COL["name"]] == name].iloc[0]
     others = df[df[COL["name"]] != name].copy()
     others["similarity"] = similarity(others, me)
-    similar = others[others["similarity"] >= 0.85]
-    sort = similar.sort_values(by=["similarity", "Total Streams"], ascending=[False, mode == "hidden"])
+    sort = others.sort_values(by=["similarity", "Total Streams"], ascending=[False, False])
     return me, sort.head(n)
 
 
@@ -180,7 +173,7 @@ def link_buttons(row, key_prefix, vertical = True):
     if song_preview:
         fill(b3.link_button, "▶️ Most Streamed Song Preview", song_preview)
     else:
-        fill(b3.button, "▶️ Most Streamed Song Preview", disabled=True, key=f"{key_prefix}_s")
+        fill(b3.button, "▶️ Most Streamed Song Preview", disabled=True, key=f"{key_prefix}_prev")
 
 
 
@@ -225,8 +218,8 @@ def rec_card(row, i):
                 unsafe_allow_html=True, anchors=False)
             st.caption(f"{row['Primary Genre']} · {row['Artist Type']} · {row['Country of Origin']}")
             st.write(f"**Total Streams:** {row['Total Streams']:.0f} M")
-            st.write(f"**Similarity** {row['similarity']:.0%}")
             st.write(f"**Debut Year:** {row['Debut Year']:.0f}")
+            st.write(f"**Similarity:** {row['similarity']:.0%}")
             song = get(row, "song")
             if song:
                 st.write(f"**Most streamed song:** {song}")
@@ -251,34 +244,46 @@ with st.expander("ℹ️ How does this recommender work?"):
            - 💎 **Hidden gems:** Shows similar artists with fewer streams to help you discover new music.
         3. **Listen & explore:** Click the green buttons to open the artist's Spotify profile, play their top song, or listen to a preview.
         
-        *Similarity is calculated based on primary genre, language, debut decade, artist type, and collaboration rate.*
+        *Similarity is calculated based on primary genre, language, debut decade, artist type, and sex, and as dataset is small (500 artists), reccomendations might have some limitations.*
+
+        *To have full access to artist profile and most streamed music, it is needed to have an account in Spotify. However yis possible to listen to a preview of the most streamed song without having account.*
         """
     )
 
 
 
-top1, top2 = st.columns([3, 2])
-with top1:
-    # selectbox do Streamlit já permite fazer scroll OU escrever para filtrar a lista
-    name = st.selectbox(
-        "Artista",
-        options=sorted(df[COL["name"]]),
-        index=None,
-        placeholder="Escreve ou escolhe um artista…",
-    )
-with top2:
-    mode = st.radio(
-        "Recomendações",
-        options=["popular", "hidden"],
-        format_func=lambda m: "⭐ Popular" if m == "popular" else "💎 Hidden gems",
-        horizontal=True,
-    )
+#top1, top2 = st.columns([3, 2])
+#with top1:
+#   # selectbox do Streamlit já permite fazer scroll OU escrever para filtrar a lista
+#    name = st.selectbox(
+#        "Artist",
+#        options=sorted(df[COL["name"]]),
+#        index=None,
+#        placeholder="Write or select one artist",
+#    )
+#with top2:
+#    mode = st.radio(
+#        "Recomendações",
+#        options=["popular", "hidden"],
+#        format_func=lambda m: "⭐ Popular" if m == "popular" else "💎 Hidden gems",
+#        horizontal=True,
+#    )
+
+name = st.selectbox(
+    "Artista",
+    options=sorted(df[COL["name"]]),
+    index=None,
+    placeholder="Write or select one artist...",
+)
+
+mode = "popular"
+
 
 if name is None:
     st.info("👆 Choose one artist.")
     st.stop()
 
-me, recs = recommend(df, name, mode)
+me, recs = recommend(df, name)
 
 st.divider()
 

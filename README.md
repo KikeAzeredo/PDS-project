@@ -2,6 +2,12 @@
 
 **Group 16 — PDS 2026/2027**
 
+## Group members
+Adriana Carreira (20251323)
+Enrique Lourenço (20251333) 
+João Gonçalves (20251302)
+Mónica Roica (20251311)
+
 This project explores the characteristics of the 500 most-streamed artists on Spotify and investigates how artist attributes relate to streaming performance. It combines data cleaning, exploratory data analysis, web scraping, interactive geographical visualisations, and a Streamlit artist recommender.
 
 ## Project question

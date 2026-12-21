@@ -15,14 +15,10 @@ COL = {
     "spotify":      "Spotify Profile",    # link to the artist's Spotify profile
     "song":         "Top Song Name",      # title of the most streamed song
     "song_url":     "Top Song",           # link to that song on Spotify
-    "song_streams": "Top Song Streams",   # optional: hidden if the column does not exist
     "song_preview": "Top Song Preview",   # link to the song's embed preview (plays without logging in)
 }
 
-N_RECS = 4          # how many recommendations to show (3, 4 or 5)
-
-# How much each criterion counts in the similarity score. They must add up to 1,
-# so that the similarity stays between 0 and 1.
+# Default weights for the similarity score (normalized automatically when customized via sliders)
 WEIGHTS = {"genre": 0.40, "language": 0.20, "decade": 0.20, "type": 0.10, "sex": 0.10}
 
 PLACEHOLDER_IMG = "https://placehold.co/300x300?text=No+image"   # shown when an artist has no photo
@@ -34,38 +30,187 @@ st.set_page_config(page_title="Artist Recommender", page_icon="🎵", layout="wi
 st.markdown(
     """
     <style>
-    /* Reduce the empty margin at the top of the page */
-    .block-container {
-        padding-top: 1.5rem !important;
-        padding-bottom: 1rem !important;
+
+    /* Force full-width viewport coverage (no side gaps on widescreen) */
+    html, body, #root,
+    [data-testid="stApp"],
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"],
+    section.main {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 100vh !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
 
-    /* Make the transparent top bar of Streamlit (where "Deploy" lives) smaller */
+    /* Full-bleed green & black background + locked dark text */
+    [data-testid="stAppViewContainer"] {
+        background-color: #050806 !important;
+        background-image:
+            radial-gradient(circle at 8% 12%, rgba(29, 185, 84, 0.30) 0%, transparent 45%),
+            radial-gradient(circle at 92% 18%, rgba(12, 110, 52, 0.34) 0%, transparent 48%),
+            radial-gradient(circle at 50% 100%, rgba(20, 140, 68, 0.22) 0%, transparent 55%),
+            linear-gradient(180deg, #070c09 0%, #050806 60%, #030504 100%) !important;
+        background-attachment: fixed !important;
+        color: #eef6f1 !important;
+    }
+
+
+    /* Occupy the full screen width with comfortable edge padding */
+    .block-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: clamp(1.25rem, 3vw, 3.5rem) !important;
+        padding-right: clamp(1.25rem, 3vw, 3.5rem) !important;
+        padding-top: 1.1rem !important;
+        padding-bottom: 2rem !important;
+    }
+
+    /* Keep top bar slim */
     [data-testid="stHeader"] {
-        background: transparent;
-        height: 2rem;
+        background: transparent !important;
+        height: 1.75rem !important;
+    }
+
+    /* Hero title styling */
+    .hero-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.25rem;
+    }
+    .hero-title {
+        margin: 0 !important;
+        font-size: clamp(2rem, 3.2vw, 2.9rem) !important;
+        font-weight: 800 !important;
+        letter-spacing: -0.03em !important;
+        line-height: 1.05 !important;
+        color: #1ed760 !important;
+        text-shadow: 0 0 24px rgba(29, 185, 84, 0.35);
+    }
+    .hero-badge {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #061209;
+        background: #1DB954;
+        padding: 0.28rem 0.7rem;
+        border-radius: 999px;
     }
 
     /* Reduce the big space before and after the divider line (st.divider) */
     hr {
         margin-top: 0.75rem !important;
         margin-bottom: 0.75rem !important;
+        border-color: rgba(30, 215, 96, 0.22) !important;
     }
 
-    /* Spotify green buttons (for both st.link_button and st.button) */
+    /* Lock selectbox & expander colors in both themes */
+        [data-testid="stSelectbox"] > div > div,
+        div[data-baseweb="select"] > div,
+        div[data-baseweb="popover"] ul {
+            background-color: #0d1510 !important;
+            color: #eef6f1 !important;
+            border-color: rgba(30, 215, 96, 0.28) !important;
+        }
+
+        /* Keep the outer wrapper transparent so no square box pokes out */
+        [data-testid="stExpander"] {
+            background-color: transparent !important;
+        }
+
+        /* Color only the inner rounded box */
+        [data-testid="stExpander"] details {
+            background-color: #0d1510 !important;
+            color: #eef6f1 !important;
+            border-color: rgba(30, 215, 96, 0.28) !important;
+            border-radius: 12px !important;
+        }
+
+    /* Separate boxes for Total streams & Debut year */
+    .artist-stats-box {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.65rem;
+        margin: 0.75rem 0 0.9rem 0;
+    }
+    .artist-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        background: rgba(10, 17, 13, 0.92);
+        border: 1px solid rgba(30, 215, 96, 0.28);
+        border-radius: 14px;
+        padding: 0.85rem 1rem;
+    }
+    .artist-stat-label {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #9ab3a4 !important;
+        font-weight: 600;
+    }
+    .artist-stat-value {
+        font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+        font-weight: 800;
+        color: #2ee66f !important;
+        white-space: nowrap;
+    }
+
+    /* 2x2 metadata grid for the chosen artist */
+    .meta-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.55rem;
+        margin: 0.65rem 0 0.85rem 0;
+    }
+    .meta-tile {
+        background: rgba(12, 20, 15, 0.82);
+        border: 1px solid rgba(30, 215, 96, 0.18);
+        border-radius: 12px;
+        padding: 0.6rem 0.75rem;
+    }
+    .meta-label {
+        display: block;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #8fa699 !important;
+        font-weight: 600;
+    }
+    .meta-value {
+        display: block;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #eef6f1 !important;
+        margin-top: 0.1rem;
+    }
+
+    /* Subtle green glow on cards & full-width stretch */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        width: 100% !important;
+        background: linear-gradient(155deg, rgba(15, 26, 20, 0.92) 0%, rgba(7, 11, 9, 0.97) 100%) !important;
+        border: 1px solid rgba(30, 215, 96, 0.22) !important;
+        border-radius: 18px !important;
+    }
+
+    /* Spotify green pill buttons (for both st.link_button and st.button) */
     [data-testid="stLinkButton"] a,
-    [data-testid="stBaseButton-secondary"],
-    [data-testid="stBaseButton-primary"] {
+    [data-testid="stBaseButton-secondary"] {
         background-color: #1DB954 !important;
         color: #000000 !important;
         border: none !important;
-        border-radius: 999px !important; /* Spotify pill shape */
+        border-radius: 999px !important;
         font-weight: 700 !important;
     }
 
     /* Bigger description at the top (st.caption) */
     [data-testid="stCaptionContainer"] p {
         font-size: 1.05rem !important;
+        color: #a8bdb0 !important;
     }
 
     /* Bigger widget titles ("Artist") */
@@ -75,15 +220,15 @@ st.markdown(
     }
 
     /* Bigger text inside the search box */
-    [data-testid="stSelectbox"] div,
-    [data-testid="stRadio"] label p {
+    [data-testid="stSelectbox"] div {
         font-size: 1.05rem !important;
     }
+
+    
     </style>
     """,
     unsafe_allow_html=True,
 )
-
 
 def fill(fn, *args, **kwargs):
     """Call a Streamlit element so that it fills the full width of its column.
@@ -141,7 +286,7 @@ def get(row, key):
 # ------------------------------------------------------------------
 # RECOMMENDATION
 # ------------------------------------------------------------------
-def similarity(df, me):
+def similarity(df, me, weights):
     """Similarity (0 to 1) between every artist in df and the chosen artist `me`."""
     # Same decade = 1, neighbouring decade = 0.5, 20+ years apart = 0
     decade = (1 - (df["Debut Decade"] - me["Debut Decade"]).abs() / 20).clip(lower=0)
@@ -150,37 +295,40 @@ def similarity(df, me):
     is_solo = (df["Artist Type"] == "Solo") & (me["Artist Type"] == "Solo")
     sex_score = np.where(is_solo, (df["Sex"] == me["Sex"]).astype(float), 0.0)
 
-    # Weighted sum: each criterion gives 1 (match) or 0 (no match), times its weight
     raw_score = (
-        WEIGHTS["genre"]      * (df["Primary Genre"] == me["Primary Genre"])
-        + WEIGHTS["language"] * (df["Primary Language"] == me["Primary Language"])
-        + WEIGHTS["decade"]   * decade
-        + WEIGHTS["type"]     * (df["Artist Type"] == me["Artist Type"])
-        + WEIGHTS["sex"]      * sex_score
+        weights["genre"]      * (df["Primary Genre"] == me["Primary Genre"])
+        + weights["language"] * (df["Primary Language"] == me["Primary Language"])
+        + weights["decade"]   * decade
+        + weights["type"]     * (df["Artist Type"] == me["Artist Type"])
+        + weights["sex"]      * sex_score
     )
 
-    # When sex does not apply (groups), spread its 10% over the other criteria
-    # by dividing by the weight that is actually active (0.90 -> back to a 0-1 scale)
-    active_weight = np.where(is_solo, 1.0, 1.0 - WEIGHTS["sex"])
-    return raw_score / active_weight
+    # Divide by the sum of the active weights (handles groups & custom sliders)
+    active_weight = np.where(
+        is_solo,
+        sum(weights.values()),
+        sum(v for k, v in weights.items() if k != "sex"),
+    )
+    return np.where(active_weight == 0, 0.0, raw_score / active_weight)
 
 
-def recommend(df, name, n=N_RECS):
-    """Return the chosen artist and its n most similar artists."""
-    me = df[df[COL["name"]] == name].iloc[0]                 # the chosen artist (one row)
-    others = df[df[COL["name"]] != name].copy()              # everyone else
-    others["similarity"] = similarity(others, me)
-    # Most similar first; ties are broken by total streams (most streamed first)
-    sort = others.sort_values(by=["similarity", "Total Streams"], ascending=[False, False])
-    return me, sort.head(n)
-
+def recommend(df, name, weights, n=4):
+    """Return the chosen artist row and the top `n` most similar artists."""
+    me = df[df[COL["name"]] == name].iloc[0]
+    candidates = df[df[COL["name"]] != name].copy()
+    candidates["similarity"] = similarity(candidates, me, weights)
+    # Sort by highest similarity, breaking ties by lowest total streams
+    recs = candidates.sort_values(
+        by=["similarity", "Total Streams"],
+        ascending=[False, True],
+    ).head(n)
+    return me, recs
 
 # ------------------------------------------------------------------
 # COMPONENTS
 # ------------------------------------------------------------------
 def link_buttons(row, key_prefix, vertical=True):
     """Buttons to open the artist's profile, their top song and its preview on Spotify.
-
     vertical=True stacks the buttons (left panel); vertical=False puts them side by
     side (recommendation cards). key_prefix keeps the disabled buttons' keys unique.
     """
@@ -211,24 +359,51 @@ def artist_panel(me):
     fill(st.image, get(me, "image") or PLACEHOLDER_IMG)
     heading("h2", me[COL["name"]])      # artist name as a title, without the default margin
 
-    c1, c2 = st.columns(2)
-    c1.metric("Total streams", f"{me['Total Streams']:.0f} M")   # values are in millions
-    c2.metric("Debut Year", f"{me['Debut Year']:.0f}")
-
     st.markdown(
         f"""
-        - **Genre:** {me['Primary Genre']}
-        - **Type:** {me['Artist Type']}
-        - **Country:** {me['Country of Origin']}
-        - **Language:** {me['Primary Language']}
-        """
+        <div class="artist-stats-box">
+            <div class="artist-stat">
+                <span class="artist-stat-label">Total streams</span>
+                <span class="artist-stat-value">{me['Total Streams']:.0f} M</span>
+            </div>
+            <div class="artist-stat">
+                <span class="artist-stat-label">Debut year</span>
+                <span class="artist-stat-value">{me['Debut Year']:.0f}</span>
+            </div>
+        </div>
+        <div class="meta-grid">
+            <div class="meta-tile">
+                <span class="meta-label">Genre</span>
+                <span class="meta-value">{html.escape(str(me['Primary Genre']))}</span>
+            </div>
+            <div class="meta-tile">
+                <span class="meta-label">Type</span>
+                <span class="meta-value">{html.escape(str(me['Artist Type']))}</span>
+            </div>
+            <div class="meta-tile">
+                <span class="meta-label">Country</span>
+                <span class="meta-value">{html.escape(str(me['Country of Origin']))}</span>
+            </div>
+            <div class="meta-tile">
+                <span class="meta-label">Language</span>
+                <span class="meta-value">{html.escape(str(me['Primary Language']))}</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     song = get(me, "song")
     if song:
-        streams = get(me, "song_streams")    # optional column
-        extra = f" — {streams:.0f} M streams" if isinstance(streams, (int, float)) else ""
-        st.markdown(f"**Most streamed song:** {song}{extra}")
+        st.markdown(
+            f"""
+            <div class="meta-tile" style="margin: 0.2rem 0 0.85rem 0;">
+                <span class="meta-label">Most streamed song</span>
+                <span class="meta-value">{html.escape(str(song))}</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     link_buttons(me, "main", vertical=True)
 
@@ -256,24 +431,48 @@ def rec_card(row, i):
 # ------------------------------------------------------------------
 df = load_data()
 
-st.title("🎵 Artist Recommender", anchor=False)
-st.caption("Choose an artist and find similar ones.")
+st.markdown(
+    """
+    <div class="hero-wrap">
+        <h1 class="hero-title">🎵 Artist Recommender</h1>
+        <span class="hero-badge">Top 500</span>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+st.caption("Discover artists with matching genre, language and era.")
 
 # Collapsible help box explaining how the app works
-with st.expander("ℹ️ How does this recommender work?"):
+with st.expander("❓ How does this recommender work?"):
     st.markdown(
         """
-        1. **Pick an artist:** Type or select an artist's name in the search bar below.
-        2. **View similar artists:** The app finds the closest matches based on musical and career attributes, breaking ties by total streams.
-        3. **Listen & explore:** Click the green buttons to open the artist's Spotify profile, play their most streamed song, or listen to a quick preview.
+1. **Pick an artist:** Type or select an artist's name in the search bar below.
+2. **View similar artists:** The app finds the closest matches based on musical and career attributes (whose weights you can customize below), breaking ties by favoring artists with fewer total streams.
+3. **Listen & explore:** Click the green buttons to open the artist's Spotify profile, play their most streamed song, or listen to a quick preview.
 
-        *Similarity is calculated using primary genre, primary language, debut decade, artist type, and sex. Because the dataset covers the top 500 artists, recommendations are limited to artists within that list.*
+*Similarity is calculated using primary genre, primary language, debut decade, artist type, and sex. Because the dataset covers the top 500 artists, recommendations are limited to artists within that list.*
 
-        *Full access to an artist's Spotify profile and complete tracks requires a Spotify account, though you can listen to a preview of their most streamed song without logging in.*
+*Full access to an artist's Spotify profile and complete tracks requires a Spotify account, though you can listen to a preview of their most streamed song without logging in.*
 
-        *⚠️ Be careful when playing the preview of a song, as the volume may be loud*
-        """
+*⚠️ Be careful when playing the preview of a song, as the volume may be loud.*
+"""
     )
+
+
+with st.expander("⚙️ Customize similarity weights"):
+    w_genre  = st.slider("Primary genre", 0.0, 1.0, WEIGHTS["genre"], 0.05)
+    w_lang   = st.slider("Primary language", 0.0, 1.0, WEIGHTS["language"], 0.05)
+    w_decade = st.slider("Debut decade", 0.0, 1.0, WEIGHTS["decade"], 0.05)
+    w_type   = st.slider("Artist type (Solo/Group)", 0.0, 1.0, WEIGHTS["type"], 0.05)
+    w_sex    = st.slider("Sex (solo artists only)", 0.0, 1.0, WEIGHTS["sex"], 0.05)
+
+weights = {
+    "genre": w_genre,
+    "language": w_lang,
+    "decade": w_decade,
+    "type": w_type,
+    "sex": w_sex,
+}
 
 # Search box: the user can scroll the list or type to filter it
 name = st.selectbox(
@@ -288,7 +487,7 @@ if name is None:
     st.info("👆 Choose an artist to get started.")
     st.stop()
 
-me, recs = recommend(df, name)
+me, recs = recommend(df, name, weights)
 
 st.divider()
 

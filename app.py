@@ -513,7 +513,7 @@ name = st.selectbox(
 
 # Nothing chosen yet: show a hint and stop the script here
 if name is None:
-    st.info("👆 Choose an artist to get started.")
+    st.success("👆 Choose an artist to get started.") #used sucess to make the box green
     st.stop()
 
 me, recs = recommend(df, name, weights)

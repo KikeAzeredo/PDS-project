@@ -26,12 +26,15 @@ PLACEHOLDER_IMG = "https://placehold.co/300x300?text=No+image"   # shown when an
 # Must be the first Streamlit command in the script
 st.set_page_config(page_title="Artist Recommender", page_icon="🎵", layout="wide")
 
-# Custom CSS (Streamlit has no built-in option for these tweaks)
+ #Custom CSS (Streamlit has no built-in option for these tweaks) 
 st.markdown(
     """
     <style>
 
-    /* Force full-width viewport coverage (no side gaps on widescreen) */
+    /* ------------------------------------------------------------
+       1. LAYOUT & FULL-WIDTH VIEWPORT
+       ------------------------------------------------------------ */
+    /* Force Streamlit's root containers to span the full screen with no side gaps */
     html, body, #root,
     [data-testid="stApp"],
     [data-testid="stAppViewContainer"],
@@ -39,41 +42,51 @@ st.markdown(
     section.main {
         width: 100% !important;
         max-width: 100% !important;
-        min-height: 100vh !important;
+        min-height: 100vh !important;      /* always fill at least the full height */
         margin: 0 !important;
         padding: 0 !important;
     }
 
-    /* Full-bleed green & black background + locked dark text */
+    /* Full-bleed dark background with layered Spotify-green radial glows */
     [data-testid="stAppViewContainer"] {
         background-color: #050806 !important;
         background-image:
-            radial-gradient(circle at 8% 12%, rgba(29, 185, 84, 0.30) 0%, transparent 45%),
-            radial-gradient(circle at 92% 18%, rgba(12, 110, 52, 0.34) 0%, transparent 48%),
-            radial-gradient(circle at 50% 100%, rgba(20, 140, 68, 0.22) 0%, transparent 55%),
-            linear-gradient(180deg, #070c09 0%, #050806 60%, #030504 100%) !important;
-        background-attachment: fixed !important;
-        color: #eef6f1 !important;
+            radial-gradient(circle at 8% 12%, rgba(29, 185, 84, 0.30) 0%, transparent 45%),   /* top-left glow */
+            radial-gradient(circle at 92% 18%, rgba(12, 110, 52, 0.34) 0%, transparent 48%),  /* top-right glow */
+            radial-gradient(circle at 50% 100%, rgba(20, 140, 68, 0.22) 0%, transparent 55%), /* bottom glow */
+            linear-gradient(180deg, #070c09 0%, #050806 60%, #030504 100%) !important;        /* vertical base fade */
+        background-attachment: fixed !important;  /* keeps the gradient still while scrolling */
+        color: #eef6f1 !important;                /* light off-white default text */
     }
 
-
-    /* Occupy the full screen width with comfortable edge padding */
+    /* Main content wrapper: responsive side padding that scales with screen width */
     .block-container {
         width: 100% !important;
         max-width: 100% !important;
-        padding-left: clamp(1.25rem, 3vw, 3.5rem) !important;
+        padding-left: clamp(1.25rem, 3vw, 3.5rem) !important;   /* min 1.25rem, max 3.5rem */
         padding-right: clamp(1.25rem, 3vw, 3.5rem) !important;
         padding-top: 1.1rem !important;
         padding-bottom: 2rem !important;
     }
 
-    /* Keep top bar slim */
+    /* Make Streamlit's default top header transparent and slim */
     [data-testid="stHeader"] {
         background: transparent !important;
         height: 1.75rem !important;
     }
 
-    /* Hero title styling */
+    /* Tighten the vertical spacing and tint the horizontal divider (st.divider) */
+    hr {
+        margin-top: 0.75rem !important;
+        margin-bottom: 0.75rem !important;
+        border-color: rgba(30, 215, 96, 0.22) !important;
+    }
+
+
+    /* ------------------------------------------------------------
+       2. HERO TITLE & BADGE
+       ------------------------------------------------------------ */
+    /* Flex row that places the title and "Top 500" badge side by side (wraps on small screens) */
     .hero-wrap {
         display: flex;
         flex-wrap: wrap;
@@ -81,6 +94,7 @@ st.markdown(
         gap: 0.75rem;
         margin-bottom: 0.25rem;
     }
+    /* Main app title with responsive font size and green glow */
     .hero-title {
         margin: 0 !important;
         font-size: clamp(2rem, 3.2vw, 2.9rem) !important;
@@ -90,6 +104,7 @@ st.markdown(
         color: #1ed760 !important;
         text-shadow: 0 0 24px rgba(29, 185, 84, 0.35);
     }
+    /* Pill badge next to the title ("Top 500") */
     .hero-badge {
         font-size: 0.78rem;
         font-weight: 700;
@@ -98,106 +113,36 @@ st.markdown(
         color: #061209;
         background: #1DB954;
         padding: 0.28rem 0.7rem;
-        border-radius: 999px;
+        border-radius: 999px;              /* fully rounded pill shape */
     }
 
-    /* Reduce the big space before and after the divider line (st.divider) */
-    hr {
-        margin-top: 0.75rem !important;
-        margin-bottom: 0.75rem !important;
-        border-color: rgba(30, 215, 96, 0.22) !important;
-    }
 
-    /* Lock selectbox & expander colors in both themes */
-        [data-testid="stSelectbox"] > div > div,
-        div[data-baseweb="select"] > div,
-        div[data-baseweb="popover"] ul {
-            background-color: #0d1510 !important;
-            color: #eef6f1 !important;
-            border-color: rgba(30, 215, 96, 0.28) !important;
-        }
-
-        /* Keep the outer wrapper transparent so no square box pokes out */
-        [data-testid="stExpander"] {
-            background-color: transparent !important;
-        }
-
-        /* Color only the inner rounded box */
-        [data-testid="stExpander"] details {
-            background-color: #0d1510 !important;
-            color: #eef6f1 !important;
-            border-color: rgba(30, 215, 96, 0.28) !important;
-            border-radius: 12px !important;
-        }
-
-    /* Separate boxes for Total streams & Debut year */
-    .artist-stats-box {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.65rem;
-        margin: 0.75rem 0 0.9rem 0;
-    }
-    .artist-stat {
-        display: flex;
-        flex-direction: column;
-        gap: 0.15rem;
-        background: rgba(10, 17, 13, 0.92);
-        border: 1px solid rgba(30, 215, 96, 0.28);
-        border-radius: 14px;
-        padding: 0.85rem 1rem;
-    }
-    .artist-stat-label {
-        font-size: 0.78rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: #9ab3a4 !important;
-        font-weight: 600;
-    }
-    .artist-stat-value {
-        font-size: clamp(1.1rem, 1.5vw, 1.45rem);
-        font-weight: 800;
-        color: #2ee66f !important;
-        white-space: nowrap;
-    }
-
-    /* 2x2 metadata grid for the chosen artist */
-    .meta-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.55rem;
-        margin: 0.65rem 0 0.85rem 0;
-    }
-    .meta-tile {
-        background: rgba(12, 20, 15, 0.82);
-        border: 1px solid rgba(30, 215, 96, 0.18);
-        border-radius: 12px;
-        padding: 0.6rem 0.75rem;
-    }
-    .meta-label {
-        display: block;
-        font-size: 0.72rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: #8fa699 !important;
-        font-weight: 600;
-    }
-    .meta-value {
-        display: block;
-        font-size: 0.95rem;
-        font-weight: 700;
+    /* ------------------------------------------------------------
+       3. STREAMLIT WIDGETS (SELECTBOX, EXPANDER, BUTTONS)
+       ------------------------------------------------------------ */
+    /* Force dark background & green border on the artist search box and its dropdown list */
+    [data-testid="stSelectbox"] > div > div,
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="popover"] ul {
+        background-color: #0d1510 !important;
         color: #eef6f1 !important;
-        margin-top: 0.1rem;
+        border-color: rgba(30, 215, 96, 0.28) !important;
     }
 
-    /* Subtle green glow on cards & full-width stretch */
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        width: 100% !important;
-        background: linear-gradient(155deg, rgba(15, 26, 20, 0.92) 0%, rgba(7, 11, 9, 0.97) 100%) !important;
-        border: 1px solid rgba(30, 215, 96, 0.22) !important;
-        border-radius: 18px !important;
+    /* Keep the expander's outer wrapper transparent so no square corners show behind it */
+    [data-testid="stExpander"] {
+        background-color: transparent !important;
     }
 
-    /* Spotify green pill buttons (for both st.link_button and st.button) */
+    /* Style only the inner rounded box of each expander */
+    [data-testid="stExpander"] details {
+        background-color: #0d1510 !important;
+        color: #eef6f1 !important;
+        border-color: rgba(30, 215, 96, 0.28) !important;
+        border-radius: 12px !important;
+    }
+
+    /* Spotify-green pill buttons (applies to both link_button and disabled st.button) */
     [data-testid="stLinkButton"] a,
     [data-testid="stBaseButton-secondary"] {
         background-color: #1DB954 !important;
@@ -207,24 +152,108 @@ st.markdown(
         font-weight: 700 !important;
     }
 
-    /* Bigger description at the top (st.caption) */
+
+    /* ------------------------------------------------------------
+       4. ARTIST STATS & METADATA GRIDS (LEFT PANEL)
+       ------------------------------------------------------------ */
+    /* Two equal-width side-by-side boxes for Total Streams & Debut Year */
+    .artist-stats-box {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.65rem;
+        margin: 0.75rem 0 0.9rem 0;
+    }
+    /* Individual stat card (stacks label above value) */
+    .artist-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        background: rgba(10, 17, 13, 0.92);
+        border: 1px solid rgba(30, 215, 96, 0.28);
+        border-radius: 14px;
+        padding: 0.85rem 1rem;
+    }
+    /* Small uppercase label inside a stat card */
+    .artist-stat-label {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #9ab3a4 !important;
+        font-weight: 600;
+    }
+    /* Highlighted numeric value inside a stat card (never wraps onto two lines) */
+    .artist-stat-value {
+        font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+        font-weight: 800;
+        color: #2ee66f !important;
+        white-space: nowrap;
+    }
+
+    /* 2x2 grid for the chosen artist's Genre, Type, Country, and Language */
+    .meta-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.55rem;
+        margin: 0.65rem 0 0.85rem 0;
+    }
+    /* Individual metadata tile (also reused for "Most streamed song") */
+    .meta-tile {
+        background: rgba(12, 20, 15, 0.82);
+        border: 1px solid rgba(30, 215, 96, 0.18);
+        border-radius: 12px;
+        padding: 0.6rem 0.75rem;
+    }
+    /* Small uppercase field name inside a metadata tile */
+    .meta-label {
+        display: block;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #8fa699 !important;
+        font-weight: 600;
+    }
+    /* Field value inside a metadata tile */
+    .meta-value {
+        display: block;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #eef6f1 !important;
+        margin-top: 0.1rem;
+    }
+
+
+    /* ------------------------------------------------------------
+       5. RECOMMENDATION CARDS (RIGHT PANEL)
+       ------------------------------------------------------------ */
+    /* Give bordered containers (st.container(border=True)) a dark gradient and green border */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        width: 100% !important;
+        background: linear-gradient(155deg, rgba(15, 26, 20, 0.92) 0%, rgba(7, 11, 9, 0.97) 100%) !important;
+        border: 1px solid rgba(30, 215, 96, 0.22) !important;
+        border-radius: 18px !important;
+    }
+
+
+    /* ------------------------------------------------------------
+       6. TYPOGRAPHY TWEAKS
+       ------------------------------------------------------------ */
+    /* Slightly larger muted text for captions (subtitle & card metadata) */
     [data-testid="stCaptionContainer"] p {
         font-size: 1.05rem !important;
         color: #a8bdb0 !important;
     }
 
-    /* Bigger widget titles ("Artist") */
+    /* Slightly larger bold label above widgets (e.g., "Artist") */
     [data-testid="stWidgetLabel"] p {
         font-size: 1.05rem !important;
         font-weight: 600 !important;
     }
 
-    /* Bigger text inside the search box */
+    /* Match the text size inside the search box to its label */
     [data-testid="stSelectbox"] div {
         font-size: 1.05rem !important;
     }
 
-    
     </style>
     """,
     unsafe_allow_html=True,
